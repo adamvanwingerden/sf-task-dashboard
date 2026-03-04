@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silver Fern | ClickUp Task Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;1,300&family=PT+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sf-rich-soil: #3F4948;
+    --sf-fern: #69936C;
+    --sf-stirling-silver: #B3B3B3;
+    --sf-light-silver: #F2F2F2;
+    --sf-spring-green: #A1DBA6;
+    --sf-font-heading: 'Montserrat', Arial, sans-serif;
+    --sf-font-subheading: 'PT Serif', Georgia, serif;
+    --sf-font-body: 'Montserrat', Arial, sans-serif;
+    --sf-heading-tracking: 0.125em;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sf-font-body);
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--sf-rich-soil);
+    background: var(--sf-light-silver);
+  }
+
+  /* Header */
+  .header {
+    background: var(--sf-rich-soil);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header h1 {
+    font-family: var(--sf-font-heading);
+    font-weight: 600;
+    font-size: 26px;
+    text-transform: uppercase;
+    letter-spacing: var(--sf-heading-tracking);
+    color: #fff;
+  }
+  .header h1 span { color: var(--sf-spring-green); }
+  .header .date {
+    font-family: var(--sf-font-subheading);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--sf-stirling-silver);
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    background: #fff;
+    border-bottom: 3px solid var(--sf-fern);
+  }
+  .stat-card {
+    flex: 1;
+    padding: 24px 32px;
+    text-align: center;
+    border-right: 1px solid var(--sf-light-silver);
+  }
+  .stat-card:last-child { border-right: none; }
+  .stat-card .number {
+    font-family: var(--sf-font-heading);
+    font-weight: 600;
+    font-size: 36px;
+    color: var(--sf-fern);
+  }
+  .stat-card .label {
+    font-family: var(--sf-font-heading);
+    font-weight: 400;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sf-stirling-silver);
+    margin-top: 4px;
+  }
+
+  /* Main layout */
+  .main {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: calc(100vh - 180px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: #fff;
+    padding: 28px 24px;
+    border-right: 1px solid #e5e5e5;
+  }
+  .sidebar h2 {
+    font-family: var(--sf-font-subheading);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--sf-fern);
+    letter-spacing: 0.01em;
+    margin-bottom: 20px;
+  }
+  .filter-group { margin-bottom: 24px; }
+  .filter-group h3 {
+    font-family: var(--sf-font-heading);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sf-stirling-silver);
+    margin-bottom: 10px;
+  }
+  .filter-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    font-family: var(--sf-font-body);
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--sf-rich-soil);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { background: var(--sf-light-silver); }
+  .filter-btn.active { background: var(--sf-fern); color: #fff; }
+  .filter-btn .count {
+    font-weight: 600;
+    font-size: 12px;
+    background: var(--sf-light-silver);
+    color: var(--sf-rich-soil);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .filter-btn.active .count { background: rgba(255,255,255,0.25); color: #fff; }
+
+  /* Content area */
+  .content { padding: 28px 32px; }
+  .content-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .content-header h2 {
+    font-family: var(--sf-font-subheading);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--sf-fern);
+  }
+  .search-box {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: var(--sf-font-body);
+    font-size: 13px;
+    width: 260px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box:focus { border-color: var(--sf-fern); }
+
+  /* Task table */
+  .task-table {
+    width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(63,73,72,0.06);
+  }
+  .task-table thead th {
+    font-family: var(--sf-font-heading);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sf-stirling-silver);
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 2px solid var(--sf-light-silver);
+    background: #fafafa;
+  }
+  .task-table tbody tr {
+    border-bottom: 1px solid var(--sf-light-silver);
+    transition: background 0.1s;
+  }
+  .task-table tbody tr:hover { background: #f9fdf9; }
+  .task-table tbody tr:last-child { border-bottom: none; }
+  .task-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .task-name {
+    font-weight: 400;
+    color: var(--sf-rich-soil);
+  }
+  .task-name a {
+    color: var(--sf-rich-soil);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .task-name a:hover { color: var(--sf-fern); }
+  .task-id {
+    font-size: 11px;
+    color: var(--sf-stirling-silver);
+    font-family: monospace;
+  }
+
+  /* Status badges */
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+  }
+  .status-in-progress { background: #E8F5E9; color: #2E7D32; }
+  .status-new { background: #E3F2FD; color: #1565C0; }
+  .status-closed { background: var(--sf-light-silver); color: var(--sf-stirling-silver); }
+  .status-denied { background: #FFEBEE; color: #C62828; }
+  .status-default { background: #FFF8E1; color: #F57F17; }
+
+  /* Assignee */
+  .assignee {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* Space tag */
+  .space-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--sf-light-silver);
+    color: var(--sf-rich-soil);
+    white-space: nowrap;
+  }
+  .space-tag.tech { background: #E8F5E9; color: #2E7D32; }
+  .space-tag.finance { background: #E3F2FD; color: #1565C0; }
+  .space-tag.sales { background: #FFF3E0; color: #E65100; }
+  .space-tag.cs { background: #F3E5F5; color: #7B1FA2; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--sf-stirling-silver);
+    font-style: italic;
+    font-family: var(--sf-font-subheading);
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: var(--sf-stirling-silver);
+    font-style: italic;
+    font-family: var(--sf-font-subheading);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Silver Fern <span>|</span> Task Dashboard</h1>
+  <div class="date">March 4, 2026</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="number">54</div>
+    <div class="label">Total Tasks</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">3</div>
+    <div class="label">In Progress</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">8</div>
+    <div class="label">New</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">7</div>
+    <div class="label">Closed</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">4</div>
+    <div class="label">Spaces</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <h2>Filter Tasks</h2>
+
+    <div class="filter-group">
+      <h3>By Space</h3>
+      <button class="filter-btn active" onclick="filterSpace('all')">All Spaces <span class="count">54</span></button>
+      <button class="filter-btn" onclick="filterSpace('Technology')">Technology <span class="count">17</span></button>
+      <button class="filter-btn" onclick="filterSpace('Finance')">Finance <span class="count">32</span></button>
+      <button class="filter-btn" onclick="filterSpace('Sales')">Sales <span class="count">3</span></button>
+      <button class="filter-btn" onclick="filterSpace('Client Success')">Client Success <span class="count">2</span></button>
+    </div>
+
+    <div class="filter-group">
+      <h3>By Status</h3>
+      <button class="filter-btn" onclick="filterStatus('all')">All Statuses <span class="count">54</span></button>
+      <button class="filter-btn" onclick="filterStatus('in-progress')">In Progress <span class="count">3</span></button>
+      <button class="filter-btn" onclick="filterStatus('new')">New <span class="count">8</span></button>
+      <button class="filter-btn" onclick="filterStatus('Closed')">Closed <span class="count">7</span></button>
+      <button class="filter-btn" onclick="filterStatus('denied')">Denied <span class="count">4</span></button>
+      <button class="filter-btn" onclick="filterStatus('office visit')">Office Visit <span class="count">7</span></button>
+      <button class="filter-btn" onclick="filterStatus('contact')">Contact <span class="count">3</span></button>
+      <button class="filter-btn" onclick="filterStatus('lunch')">Lunch <span class="count">4</span></button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="content-header">
+      <h2>All Tasks (sorted by last updated)</h2>
+      <input type="text" class="search-box" placeholder="Search tasks..." oninput="searchTasks(this.value)">
+    </div>
+
+    <table class="task-table" id="taskTable">
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>ID</th>
+          <th>Space</th>
+          <th>List</th>
+          <th>Status</th>
+          <th>Assignee</th>
+        </tr>
+      </thead>
+      <tbody id="taskBody">
+      </tbody>
+    </table>
+    <div class="no-results" id="noResults" style="display:none;">No tasks match your filters.</div>
+  </div>
+</div>
+
+<div class="footer">Silver Fern Work Suite &mdash; Powered by ClickUp</div>
+
+<script>
+const tasks = [
+  {name:"Advanced Grid Functionality",id:"DEV-4264",space:"Technology",list:"Backlog - FULFILL",status:"in-progress",assignee:null,url:"https://app.clickup.com/t/86b3y7nft",updated:1767808598458},
+  {name:"Importing",id:"DEV-4269",space:"Technology",list:"Backlog - FULFILL",status:"denied",assignee:null,url:"https://app.clickup.com/t/86b3y7qvz",updated:1767809512870},
+  {name:"Advanced Orders",id:"DEV-4265",space:"Technology",list:"Backlog - FULFILL",status:"in-progress",assignee:null,url:"https://app.clickup.com/t/86b3y7pa5",updated:1767808598199},
+  {name:"Order Management Improvements",id:"DEV-4266",space:"Technology",list:"Backlog - FULFILL",status:"in-progress",assignee:null,url:"https://app.clickup.com/t/86b3y7pnc",updated:1767808598221},
+  {name:"Reporting",id:"DEV-4268",space:"Technology",list:"Backlog - FULFILL",status:"new",assignee:null,url:"https://app.clickup.com/t/86b3y7qk6",updated:1767808597591},
+  {name:"Availability & Inventory Views",id:"DEV-4267",space:"Technology",list:"Backlog - FULFILL",status:"denied",assignee:null,url:"https://app.clickup.com/t/86b3y7qc6",updated:1767809512886},
+  {name:"Advanced Space Configuration Options",id:"DEV-2034",space:"Technology",list:"Backlog - PRODUCE",status:"denied",assignee:null,url:"https://app.clickup.com/t/86aypvt8w",updated:1767728472109},
+  {name:"Post Hire on Social Media - Ethan Boss",id:"DEV-4228",space:"Technology",list:"IT",status:"new",assignee:null,url:"https://app.clickup.com/t/86b3wt9qx",updated:1749665724027},
+  {name:"Steven McConaha",id:"867718pg0",space:"Finance",list:"Candidates",status:"office visit",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/867718pg0",updated:1742234949010},
+  {name:"Price Management",id:"DEV-3495",space:"Technology",list:"Backlog - FULFILL",status:"Closed",assignee:null,url:"https://app.clickup.com/t/86b2hkv6u",updated:1744136346464},
+  {name:"Garden State Growers",id:"gahxxb",space:"Sales",list:"Leads",status:"negotiate",assignee:{name:"Stephen VanWingerden",initials:"SV",color:"#d60800"},url:"https://app.clickup.com/t/gahxxb",updated:1738232438928},
+  {name:"Vivai Capitanio",id:"86b19a0e1",space:"Sales",list:"Leads",status:"leads",assignee:null,url:"https://app.clickup.com/t/86b19a0e1",updated:1733422714513},
+  {name:"Michaels Greenhouse",id:"86b0zg4fq",space:"Sales",list:"Leads",status:"leads",assignee:null,url:"https://app.clickup.com/t/86b0zg4fq",updated:1733422714513},
+  {name:"COUNTc Proposal Info",id:"DEV-1058",space:"Technology",list:"Backlog - Mobile",status:"Closed",assignee:{name:"Scott Slattery",initials:"SS",color:"#0388d1"},url:"https://app.clickup.com/t/867835r12",updated:1722271328647},
+  {name:"Report.ImportAvailability not working for BLN",id:"DEV-2623",space:"Technology",list:"Backlog - RESTOCK",status:"Closed",assignee:{name:"Kennedy Kirk",initials:"KK",color:"#afb42b"},url:"https://app.clickup.com/t/86azeg5md",updated:1721657962473},
+  {name:"Update Upload Report for YPF",id:"DEV-2660",space:"Technology",list:"Backlog - RESTOCK",status:"denied",assignee:{name:"Kennedy Kirk",initials:"KK",color:"#afb42b"},url:"https://app.clickup.com/t/86azmajqg",updated:1721658039442},
+  {name:"Fully resolve LocID, StoreCode, LocationID issues",id:"DEV-2372",space:"Technology",list:"Backlog - RESTOCK",status:"Closed",assignee:{name:"Gabriel Mejia",initials:"GM",color:"#d60800"},url:"https://app.clickup.com/t/86az1c0g5",updated:1719602816665},
+  {name:"Ethan Boss",id:"86b0tejf5",space:"Finance",list:"Candidates",status:"office visit",assignee:null,url:"https://app.clickup.com/t/86b0tejf5",updated:1719517891037},
+  {name:"EDI 1 Pager",id:"CS-2179",space:"Client Success",list:"CS Master Backlog",status:"Closed",assignee:{name:"Kennedy Kirk",initials:"KK",color:"#afb42b"},url:"https://app.clickup.com/t/86b0bnz04",updated:1715952568111},
+  {name:"Cameron Fields",id:"2hwtuu4",space:"Finance",list:"Candidates",status:"lunch",assignee:null,url:"https://app.clickup.com/t/2hwtuu4",updated:1715972641176},
+  {name:"Pop-Up For Can't Delete Forecast",id:"DEV-2656",space:"Technology",list:"Backlog - FORECAST",status:"Closed",assignee:{name:"Eric Whitlow",initials:"EW",color:"#006063"},url:"https://app.clickup.com/t/86azkfc59",updated:1715361147643},
+  {name:"Brad Barton",id:"10n9nfy",space:"Finance",list:"Candidates",status:"office visit",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/10n9nfy",updated:1714745946293},
+  {name:"Daniel Turkington",id:"10n9ney",space:"Finance",list:"Candidates",status:"lunch",assignee:null,url:"https://app.clickup.com/t/10n9ney",updated:1714746291810},
+  {name:"Patrick McClurg",id:"18c0ckg",space:"Finance",list:"Candidates",status:"office visit",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/18c0ckg",updated:1714490935033},
+  {name:"Barath Seshadri",id:"2f6zde7",space:"Finance",list:"Candidates",status:"follow up",assignee:null,url:"https://app.clickup.com/t/2f6zde7",updated:1713378525685},
+  {name:"Documentation on Origins",id:"CS-1468",space:"Client Success",list:"Documentation",status:"new",assignee:{name:"Nathan VanWingerden",initials:"NV",color:"#304ffe"},url:"https://app.clickup.com/t/86ayf6x2n",updated:1712672646764},
+  {name:"Nathan Wilson",id:"86b00w1td",space:"Finance",list:"Candidates",status:"lunch",assignee:null,url:"https://app.clickup.com/t/86b00w1td",updated:1712620756459},
+  {name:"Rachel Gilkison",id:"2hbjxh5",space:"Finance",list:"Candidates",status:"replied",assignee:null,url:"https://app.clickup.com/t/2hbjxh5",updated:1712605154371},
+  {name:"Ian Thornton",id:"206ag0k",space:"Finance",list:"Candidates",status:"office visit",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/206ag0k",updated:1712604872642},
+  {name:"Reese Hudson",id:"86azxdq1w",space:"Finance",list:"Candidates",status:"office visit",assignee:null,url:"https://app.clickup.com/t/86azxdq1w",updated:1712341444526},
+  {name:"Brice Klein",id:"2beqkb0",space:"Finance",list:"Candidates",status:"technical call",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/2beqkb0",updated:1711987744071},
+  {name:"Jack Hutson",id:"206agd9",space:"Finance",list:"Candidates",status:"contact",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/206agd9",updated:1711987900896},
+  {name:"Brent Klein",id:"1gpkttz",space:"Finance",list:"Candidates",status:"contact",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/1gpkttz",updated:1711995824913},
+  {name:"Thomas Demond",id:"2f1c82k",space:"Finance",list:"Candidates",status:"intro call",assignee:null,url:"https://app.clickup.com/t/2f1c82k",updated:1711987474960},
+  {name:"Terry Turner",id:"2beyfnx",space:"Finance",list:"Candidates",status:"not a fit",assignee:null,url:"https://app.clickup.com/t/2beyfnx",updated:1711986569169},
+  {name:"Austin Sipes",id:"2m73axw",space:"Finance",list:"Candidates",status:"replied",assignee:null,url:"https://app.clickup.com/t/2m73axw",updated:1711985888213},
+  {name:"Remove/extend Timeout for Reports",id:"DEV-665",space:"Technology",list:"Backlog - RESTOCK",status:"Closed",assignee:{name:"William Berry",initials:"WB",color:"#ff4081"},url:"https://app.clickup.com/t/8677hqzee",updated:1710773781134},
+  {name:"Caleb Ortiz",id:"86ayqpqad",space:"Finance",list:"New Hire",status:"under review",assignee:null,url:"https://app.clickup.com/t/86ayqpqad",updated:1700214751401},
+  {name:"Silver Fern Manifesto",id:"rq6yve",space:"Finance",list:"General HR",status:"complete",assignee:{name:"Adam VanWingerden",initials:"AV",color:"#f17ead"},url:"https://app.clickup.com/t/rq6yve",updated:1698160893104},
+  {name:"Cora Group",id:"8677vg0uu",space:"Finance",list:"Investors",status:"maybe later",assignee:null,url:"https://app.clickup.com/t/8677vg0uu",updated:1695668904649},
+  {name:"Big Band Software",id:"8677vfzqw",space:"Finance",list:"Investors",status:"follow up",assignee:null,url:"https://app.clickup.com/t/8677vfzqw",updated:1683679316589},
+  {name:"Five Elms Capital",id:"8677vfzup",space:"Finance",list:"Investors",status:"call",assignee:null,url:"https://app.clickup.com/t/8677vfzup",updated:1681696191246},
+  {name:"Vista Equity Partners",id:"3r7yu1b",space:"Finance",list:"Investors",status:"call",assignee:null,url:"https://app.clickup.com/t/3r7yu1b",updated:1681696072415},
+  {name:"Resolve Growth Partners",id:"3menj5v",space:"Finance",list:"Investors",status:"call",assignee:null,url:"https://app.clickup.com/t/3menj5v",updated:1666115343714},
+  {name:"Falfurrias Capital Partners",id:"3r7z76y",space:"Finance",list:"Investors",status:"call",assignee:null,url:"https://app.clickup.com/t/3r7z76y",updated:1664796127924},
+  {name:"Trevor Schirmer",id:"2j86rrt",space:"Finance",list:"Candidates",status:"office visit",assignee:{name:"Adam VanWingerden",initials:"AV",color:"#f17ead"},url:"https://app.clickup.com/t/2j86rrt",updated:1664283622197},
+  {name:"Jonathan Crosmer",id:"10n9nj8",space:"Finance",list:"Candidates",status:"lunch",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/10n9nj8",updated:1661889822078},
+  {name:"SJF Ventures",id:"3r7yrt8",space:"Finance",list:"Investors",status:"call",assignee:null,url:"https://app.clickup.com/t/3r7yrt8",updated:1660567090624},
+  {name:"Annika Johnson",id:"2qga2fj",space:"Finance",list:"Candidates",status:"contact",assignee:{name:"Kevin Short",initials:"KS",color:"#aa2fff"},url:"https://app.clickup.com/t/2qga2fj",updated:1659013517343},
+  {name:"Nathan Mcconathy",id:"2fcpk0q",space:"Finance",list:"Candidates",status:"not a fit",assignee:null,url:"https://app.clickup.com/t/2fcpk0q",updated:1659013886643},
+  {name:"Jeremy Patrick",id:"2b90n4z",space:"Finance",list:"Candidates",status:"follow up",assignee:{name:"Adam VanWingerden",initials:"AV",color:"#f17ead"},url:"https://app.clickup.com/t/2b90n4z",updated:1659377782423},
+  {name:"Jay Taylor",id:"2aqzvc9",space:"Finance",list:"Candidates",status:"follow up",assignee:{name:"Adam VanWingerden",initials:"AV",color:"#f17ead"},url:"https://app.clickup.com/t/2aqzvc9",updated:1649284091223},
+  {name:"Will McGill",id:"2mcx0ym",space:"Finance",list:"Candidates",status:"replied",assignee:null,url:"https://app.clickup.com/t/2mcx0ym",updated:1648068283252},
+  {name:"Bob Edwards",id:"2gufe0t",space:"Finance",list:"Candidates",status:"replied",assignee:null,url:"https://app.clickup.com/t/2gufe0t",updated:1647883600421}
+];
+
+// Sort by updated descending
+tasks.sort((a,b) => b.updated - a.updated);
+
+let activeSpaceFilter = 'all';
+let activeStatusFilter = 'all';
+let searchQuery = '';
+
+function getStatusClass(status) {
+  const s = status.toLowerCase();
+  if (s === 'in-progress') return 'status-in-progress';
+  if (s === 'new') return 'status-new';
+  if (s === 'closed') return 'status-closed';
+  if (s === 'denied') return 'status-denied';
+  return 'status-default';
+}
+
+function getSpaceClass(space) {
+  if (space === 'Technology') return 'tech';
+  if (space === 'Finance') return 'finance';
+  if (space === 'Sales') return 'sales';
+  if (space === 'Client Success') return 'cs';
+  return '';
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+
+function renderTasks() {
+  const tbody = document.getElementById('taskBody');
+  const filtered = tasks.filter(t => {
+    if (activeSpaceFilter !== 'all' && t.space !== activeSpaceFilter) return false;
+    if (activeStatusFilter !== 'all' && t.status.toLowerCase() !== activeStatusFilter.toLowerCase()) return false;
+    if (searchQuery && !t.name.toLowerCase().includes(searchQuery.toLowerCase()) && !t.id.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('noResults').style.display = 'block';
+    return;
+  }
+  document.getElementById('noResults').style.display = 'none';
+
+  tbody.innerHTML = filtered.map(t => `
+    <tr>
+      <td class="task-name"><a href="${t.url}" target="_blank">${t.name}</a></td>
+      <td class="task-id">${t.id}</td>
+      <td><span class="space-tag ${getSpaceClass(t.space)}">${t.space}</span></td>
+      <td style="font-size:12px;color:#888;">${t.list}</td>
+      <td><span class="status-badge ${getStatusClass(t.status)}">${t.status}</span></td>
+      <td>${t.assignee ? `<div class="assignee"><div class="avatar" style="background:${t.assignee.color}">${t.assignee.initials}</div><span style="font-size:12px;">${t.assignee.name}</span></div>` : '<span style="color:#ccc;font-size:12px;">Unassigned</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+function filterSpace(space) {
+  activeSpaceFilter = space;
+  document.querySelectorAll('.filter-group:first-child .filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.filter-btn').classList.add('active');
+  renderTasks();
+}
+
+function filterStatus(status) {
+  activeStatusFilter = status;
+  document.querySelectorAll('.filter-group:nth-child(2) .filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.filter-btn').classList.add('active');
+  renderTasks();
+}
+
+function searchTasks(query) {
+  searchQuery = query;
+  renderTasks();
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
